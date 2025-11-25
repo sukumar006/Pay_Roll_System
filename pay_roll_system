@@ -1,0 +1,185 @@
+package pay_Roll_System;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Scanner;
+
+class Employee {
+    private int id;
+    private String name;
+    private String designation;
+    private double basicSalary;
+    private LocalDate registerDate;
+    private LocalDate salaryCreditDate;
+    private double workingHoursPerDay;
+
+    public Employee(int id, String name, String designation, double basicSalary,
+                    LocalDate registerDate, LocalDate salaryCreditDate, double workingHoursPerDay) {
+        this.id = id;
+        this.name = name;
+        this.designation = designation;
+        this.basicSalary = basicSalary;
+        this.registerDate = registerDate;
+        this.salaryCreditDate = salaryCreditDate;
+        this.workingHoursPerDay = workingHoursPerDay;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getDesignation() {
+        return designation;
+    }
+
+    public double getBasicSalary() {
+        return basicSalary;
+    }
+
+    public LocalDate getRegisterDate() {
+        return registerDate;
+    }
+
+    public LocalDate getSalaryCreditDate() {
+        return salaryCreditDate;
+    }
+
+    public double getWorkingHoursPerDay() {
+        return workingHoursPerDay;
+    }
+
+    public double calculatePF() {
+        return 0.05 * basicSalary;
+    }
+
+    public double calculateGrossSalary() {
+        return basicSalary;
+    }
+
+    public double calculateTax(double grossSalary) {
+        return 0.10 * grossSalary;
+    }
+
+    public double calculateNetSalary() {
+        double gross = calculateGrossSalary();
+        double pf = calculatePF();
+        double tax = calculateTax(gross);
+        return gross - pf - tax;
+    }
+
+    public void displayDetails() {
+        System.out.println("===== EMPLOYEE DETAILS =====");
+        System.out.println("ID                  : " + id);
+        System.out.println("Name                : " + name);
+        System.out.println("Designation         : " + designation);
+        System.out.println("Basic Salary        : " + basicSalary);
+        System.out.println("Working Hours/Day   : " + workingHoursPerDay);
+        System.out.println("PF                  : " + calculatePF());
+        System.out.println("Gross Salary        : " + calculateGrossSalary());
+        System.out.println("Tax                 : " + calculateTax(calculateGrossSalary()));
+        System.out.println("Net Salary          : " + calculateNetSalary());
+        System.out.println("Register Date       : " + registerDate);
+        System.out.println("Salary Credited On  : " + salaryCreditDate);
+        System.out.println("=============================\n");
+    }
+}
+
+public class PayrollSystem {
+    private static ArrayList<Employee> employees = new ArrayList<>();
+    private static Scanner scanner = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        int choice;
+        do {
+            System.out.println("=== Employee Payroll System ===");
+            System.out.println("1. Add Employee");
+            System.out.println("2. View All Employees");
+            System.out.println("3. View Employee Details");
+            System.out.println("4. Exit");
+            System.out.print("Enter your choice: ");
+            choice = scanner.nextInt();
+
+            switch (choice) {
+                case 1:
+                    addEmployee();
+                    break;
+                case 2:
+                    viewEmployees();
+                    break;
+                case 3:
+                    viewEmployeeDetails();
+                    break;
+                case 4:
+                    System.out.println("Exiting program...");
+                    break;
+                default:
+                    System.out.println("Invalid choice! Please try again.");
+            }
+        } while (choice != 4);
+    }
+
+    private static void addEmployee() {
+        System.out.print("Enter Employee ID: ");
+        int id = scanner.nextInt();
+        scanner.nextLine(); // consume newline
+
+        System.out.print("Enter Name: ");
+        String name = scanner.nextLine();
+
+        System.out.print("Enter Designation: ");
+        String designation = scanner.nextLine();
+
+        System.out.print("Enter Basic Salary: ");
+        double salary = scanner.nextDouble();
+
+        System.out.print("Enter Working Hours Per Day: ");
+        double hours = scanner.nextDouble();
+
+        LocalDate registerDate = LocalDate.now();
+        LocalDate salaryCreditDate = LocalDate.now().withDayOfMonth(1); // First day of current month
+
+        employees.add(new Employee(id, name, designation, salary, registerDate, salaryCreditDate, hours));
+        System.out.println("Employee added successfully!\n");
+    }
+
+    private static void viewEmployees() {
+        if (employees.isEmpty()) {
+            System.out.println("No employees found.\n");
+            return;
+        }
+
+        System.out.println("=== Employee List ===");
+        for (Employee emp : employees) {
+            System.out.println("ID: " + emp.getId() +
+                               ", Name: " + emp.getName() +
+                               ", Designation: " + emp.getDesignation() +
+                               ", Basic Salary: " + emp.getBasicSalary() );
+            System.out.println( " Working Hours: " + emp.getWorkingHoursPerDay() +
+                               ", Registered On: " + emp.getRegisterDate() +
+                               ", Salary Credited On: " + emp.getSalaryCreditDate());
+        }
+        System.out.println();
+    }
+
+    private static void viewEmployeeDetails() {
+        System.out.print("Enter Employee ID to view details: ");
+        int id = scanner.nextInt();
+        boolean found = false;
+
+        for (Employee emp : employees) {
+            if (emp.getId() == id) {
+                emp.displayDetails();
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            System.out.println("Employee not found!\n");
+        }
+    }
+}
